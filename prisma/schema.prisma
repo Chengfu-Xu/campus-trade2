@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum ItemStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  OFFLINE
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  studentNo    String     @unique
+  name         String
+  email        String     @unique
+  passwordHash String
+  phone        String?
+  dormitory    String?
+  role         UserRole   @default(STUDENT)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  items        Item[]
+  orders       Order[]    @relation("BuyerOrders")
+  comments     Comment[]
+  favorites    Favorite[]
+
+  @@index([name])
+}
+
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  items       Item[]
+}
+
+model Item {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String
+  price       Decimal    @db.Decimal(10, 2)
+  condition   String
+  imageUrl    String?
+  status      ItemStatus @default(AVAILABLE)
+  viewCount   Int        @default(0)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  sellerId    Int
+  categoryId  Int
+  seller      User       @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  category    Category   @relation(fields: [categoryId], references: [id])
+  comments    Comment[]
+  favorites   Favorite[]
+  orders      Order[]
+
+  @@index([title])
+  @@index([status])
+  @@index([categoryId])
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  orderNo      String      @unique
+  itemId       Int
+  buyerId      Int
+  amount       Decimal     @db.Decimal(10, 2)
+  status       OrderStatus @default(PENDING)
+  tradePlace   String
+  note         String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  item         Item        @relation(fields: [itemId], references: [id])
+  buyer        User        @relation("BuyerOrders", fields: [buyerId], references: [id])
+
+  @@index([buyerId])
+  @@index([itemId])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  userId    Int
+  itemId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId])
+}
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  userId    Int
+  itemId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+}

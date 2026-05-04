@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<section class="detail-layout">
+  <div class="detail-image" style="background-image:url('<%= item.imageUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1200&auto=format&fit=crop' %>')"></div>
+  <div class="panel">
+    <div class="row between"><span class="tag"><%= item.category.name %></span><span><%= itemStatusText(item.status) %></span></div>
+    <h1><%= item.title %></h1>
+    <p class="price big"><%= money(item.price) %></p>
+    <p><%= item.description %></p>
+    <dl class="meta">
+      <dt>成色</dt><dd><%= item.condition %></dd>
+      <dt>卖家</dt><dd><%= item.seller.name %> · <%= item.seller.dormitory || '未填写地点' %></dd>
+      <dt>联系方式</dt><dd><%= item.seller.phone || item.seller.email %></dd>
+      <dt>发布时间</dt><dd><%= shortDate(item.createdAt) %></dd>
+    </dl>
+    <div class="actions">
+      <% if (currentUser) { %>
+        <form method="post" action="/items/<%= item.id %>/favorite"><button class="btn ghost"><%= isFavorite ? '取消收藏' : '收藏商品' %></button></form>
+        <% if (currentUser.id === item.sellerId || currentUser.role === 'ADMIN') { %><a class="btn ghost" href="/items/<%= item.id %>/edit">编辑商品</a><% } %>
+      <% } %>
+    </div>
+    <% if (currentUser && currentUser.id !== item.sellerId && item.status === 'AVAILABLE') { %>
+      <form method="post" action="/orders" class="stack order-box">
+        <input type="hidden" name="itemId" value="<%= item.id %>">
+        <label>交易地点<input name="tradePlace" placeholder="如：图书馆门口" required></label>
+        <label>订单备注<textarea name="note" rows="2"></textarea></label>
+        <button class="btn">立即下单</button>
+      </form>
+    <% } %>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>留言咨询</h2>
+  <% if (currentUser) { %>
+    <form method="post" action="/items/<%= item.id %>/comments" class="comment-form">
+      <input name="content" placeholder="询问商品细节、约定看货时间等" required>
+      <button class="btn small">发布</button>
+    </form>
+  <% } %>
+  <% item.comments.forEach(comment => { %>
+    <div class="comment"><strong><%= comment.user.name %></strong><span><%= shortDate(comment.createdAt) %></span><p><%= comment.content %></p></div>
+  <% }) %>
+  <% if (!item.comments.length) { %><p class="muted">暂无留言。</p><% } %>
+</section>
+<%- include('partials/footer') %>

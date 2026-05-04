@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<section class="panel narrow">
+  <h1><%= item ? '编辑商品' : '发布商品' %></h1>
+  <form class="stack" method="post" action="<%= item ? `/items/${item.id}?_method=PUT` : '/items' %>">
+    <label>商品标题<input name="title" value="<%= item?.title || '' %>" required></label>
+    <label>商品描述<textarea name="description" rows="5" required><%= item?.description || '' %></textarea></label>
+    <label>价格<input type="number" step="0.01" min="0" name="price" value="<%= item ? Number(item.price) : '' %>" required></label>
+    <label>成色<input name="condition" placeholder="如：九成新、全新未拆" value="<%= item?.condition || '' %>" required></label>
+    <label>图片链接<input name="imageUrl" placeholder="可填写网络图片 URL" value="<%= item?.imageUrl || '' %>"></label>
+    <label>分类
+      <select name="categoryId" required>
+        <% categories.forEach(category => { %>
+          <option value="<%= category.id %>" <%= item?.categoryId === category.id ? 'selected' : '' %>><%= category.name %></option>
+        <% }) %>
+      </select>
+    </label>
+    <% if (item) { %>
+      <label>状态
+        <select name="status">
+          <% ['AVAILABLE','RESERVED','SOLD','OFFLINE'].forEach(status => { %>
+            <option value="<%= status %>" <%= item.status === status ? 'selected' : '' %>><%= itemStatusText(status) %></option>
+          <% }) %>
+        </select>
+      </label>
+    <% } %>
+    <button class="btn"><%= item ? '保存修改' : '确认发布' %></button>
+  </form>
+</section>
+<%- include('partials/footer') %>

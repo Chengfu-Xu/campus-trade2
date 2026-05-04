@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<h1>个人中心</h1>
+<section class="dashboard">
+  <div class="panel">
+    <h2>我发布的商品</h2>
+    <% myItems.forEach(item => { %>
+      <div class="list-item"><a href="/items/<%= item.id %>"><%= item.title %></a><span><%= money(item.price) %> · <%= itemStatusText(item.status) %></span></div>
+    <% }) %>
+    <% if (!myItems.length) { %><p class="muted">还没有发布商品。</p><% } %>
+  </div>
+  <div class="panel">
+    <h2>我的订单</h2>
+    <% myOrders.forEach(order => { %>
+      <div class="list-item">
+        <div><a href="/items/<%= order.item.id %>"><%= order.item.title %></a><span><%= order.orderNo %></span></div>
+        <div><%= money(order.amount) %> · <%= orderStatusText(order.status) %></div>
+        <% if (order.status === 'PENDING') { %>
+          <form method="post" action="/orders/<%= order.id %>/status?_method=PUT"><input type="hidden" name="status" value="CANCELLED"><button class="link-btn">取消订单</button></form>
+        <% } %>
+      </div>
+    <% }) %>
+    <% if (!myOrders.length) { %><p class="muted">暂无订单。</p><% } %>
+  </div>
+  <div class="panel">
+    <h2>我的收藏</h2>
+    <% favorites.forEach(favorite => { %>
+      <div class="list-item"><a href="/items/<%= favorite.item.id %>"><%= favorite.item.title %></a><span><%= money(favorite.item.price) %></span></div>
+    <% }) %>
+    <% if (!favorites.length) { %><p class="muted">暂无收藏。</p><% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>

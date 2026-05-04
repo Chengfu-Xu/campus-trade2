@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <div>
+    <p class="eyebrow">Campus Marketplace</p>
+    <h1>校园二手交易平台</h1>
+    <p>面向数据库课程设计，覆盖用户、分类、商品、收藏、留言、订单等核心实体和关系。</p>
+    <div class="hero-actions">
+      <a class="btn" href="/items/new">发布闲置</a>
+      <a class="btn ghost" href="#items">浏览商品</a>
+    </div>
+  </div>
+  <div class="stats-card">
+    <strong><%= stats.users %></strong><span>注册用户</span>
+    <strong><%= stats.items %></strong><span>商品总数</span>
+    <strong><%= stats.available %></strong><span>可购商品</span>
+    <strong><%= stats.orders %></strong><span>订单记录</span>
+  </div>
+</section>
+
+<section class="panel" id="items">
+  <form class="filters" method="get" action="/">
+    <input name="q" placeholder="搜索商品名称或描述" value="<%= filters.q %>">
+    <select name="category">
+      <option value="">全部分类</option>
+      <% categories.forEach(category => { %>
+        <option value="<%= category.id %>" <%= String(filters.category) === String(category.id) ? 'selected' : '' %>><%= category.name %></option>
+      <% }) %>
+    </select>
+    <select name="status">
+      <option value="AVAILABLE" <%= filters.status === 'AVAILABLE' ? 'selected' : '' %>>仅看可购买</option>
+      <option value="" <%= filters.status === '' ? 'selected' : '' %>>全部状态</option>
+      <option value="SOLD" <%= filters.status === 'SOLD' ? 'selected' : '' %>>已售出</option>
+    </select>
+    <button class="btn small">查询</button>
+  </form>
+</section>
+
+<div class="grid cards">
+  <% items.forEach(item => { %>
+    <article class="card">
+      <div class="thumb" style="background-image:url('<%= item.imageUrl || 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=900&auto=format&fit=crop' %>')"></div>
+      <div class="card-body">
+        <div class="row between"><span class="tag"><%= item.category.name %></span><span><%= itemStatusText(item.status) %></span></div>
+        <h3><a href="/items/<%= item.id %>"><%= item.title %></a></h3>
+        <p><%= item.description.slice(0, 72) %><%= item.description.length > 72 ? '...' : '' %></p>
+        <div class="row between"><strong class="price"><%= money(item.price) %></strong><span>卖家：<%= item.seller.name %></span></div>
+        <div class="muted">收藏 <%= item._count.favorites %> · 留言 <%= item._count.comments %> · 浏览 <%= item.viewCount %></div>
+      </div>
+    </article>
+  <% }) %>
+</div>
+<% if (!items.length) { %><div class="empty">暂无符合条件的商品。</div><% } %>
+<%- include('partials/footer') %>

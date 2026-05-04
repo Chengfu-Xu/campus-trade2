@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> - Campus Trade</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Campus Trade</a>
+    <nav>
+      <a href="/">商品大厅</a>
+      <% if (currentUser) { %>
+        <a href="/items/new">发布商品</a>
+        <a href="/me">个人中心</a>
+        <% if (currentUser.role === 'ADMIN') { %><a href="/admin">管理后台</a><% } %>
+        <form class="inline" method="post" action="/logout"><button>退出</button></form>
+      <% } else { %>
+        <a href="/login">登录</a>
+        <a class="btn small" href="/register">注册</a>
+      <% } %>
+    </nav>
+  </header>
+  <main class="container">
+    <% if (success && success.length) { %><div class="flash success"><%= success[0] %></div><% } %>
+    <% if (error && error.length) { %><div class="flash error"><%= error[0] %></div><% } %>

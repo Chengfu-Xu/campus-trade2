@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<h1>管理后台</h1>
+<section class="dashboard">
+  <div class="panel">
+    <h2>分类管理</h2>
+    <form method="post" action="/admin/categories" class="stack compact">
+      <input name="name" placeholder="分类名称" required>
+      <input name="description" placeholder="分类说明">
+      <button class="btn small">新增分类</button>
+    </form>
+    <% categories.forEach(category => { %><div class="list-item"><span><%= category.name %></span><span><%= category._count.items %> 件商品</span></div><% }) %>
+  </div>
+  <div class="panel">
+    <h2>最近用户</h2>
+    <% users.forEach(user => { %><div class="list-item"><span><%= user.name %></span><span><%= user.email %> · <%= user.role %></span></div><% }) %>
+  </div>
+  <div class="panel">
+    <h2>最近商品</h2>
+    <% items.forEach(item => { %><div class="list-item"><a href="/items/<%= item.id %>"><%= item.title %></a><span><%= item.seller.name %> · <%= itemStatusText(item.status) %></span></div><% }) %>
+  </div>
+  <div class="panel">
+    <h2>最近订单</h2>
+    <% orders.forEach(order => { %><div class="list-item"><span><%= order.orderNo %></span><span><%= order.buyer.name %> · <%= orderStatusText(order.status) %></span></div><% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>
