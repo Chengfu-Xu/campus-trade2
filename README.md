@@ -2,19 +2,23 @@
 
 数据库系统原理大作业示例项目，使用 Express + Prisma + PostgreSQL 实现。
 
-## 为什么推荐 Render
+## 当前推荐部署方案：Vercel + Neon PostgreSQL
 
-对课程大作业而言，Render 比腾讯云更适合快速完成部署和演示：
+你不想在 Render Blueprint 提交身份证明是合理的。为了减少实名认证、服务器运维和费用风险，本项目改为推荐：
 
-| 维度 | Render | 腾讯云 |
-| --- | --- | --- |
-| 上手成本 | GitHub 连接后自动构建部署，流程简单 | 需要购买云服务器、配置安全组、Node、进程守护、Nginx 等 |
-| 数据库 | 可一键创建 PostgreSQL 并注入环境变量 | 通常需单独购买云数据库或自行维护 PostgreSQL |
-| 成本 | 免费档足够课程演示 | 服务器和数据库一般都有持续费用 |
-| 运维 | 平台托管，适合学生作业 | 更接近生产运维，配置复杂但可控性强 |
-| 适合场景 | 快速上线、展示数据库功能、提交演示链接 | 需要长期运行、国内访问速度和备案/域名能力 |
+- 网站部署：Vercel
+- 数据库：Neon PostgreSQL
+- 代码托管：GitHub
 
-本项目已提供 `render.yaml`，推荐使用 Render 部署。如果老师要求国内可访问性更稳定，或需要绑定国内域名，再考虑腾讯云。
+| 维度 | Vercel + Neon | Render Blueprint | 腾讯云 |
+| --- | --- | --- | --- |
+| 身份验证 | 通常 GitHub 登录即可，门槛较低 | 可能要求身份验证 | 国内云平台通常要求实名 |
+| 费用 | 免费档适合课程演示 | 免费档适合课程演示，但你当前遇到验证要求 | 通常会产生服务器/数据库费用 |
+| 部署难度 | 较低 | 较低 | 较高 |
+| 数据库 | Neon 免费 PostgreSQL | Render PostgreSQL | 自建或购买云数据库 |
+| 适合场景 | 课程作业、快速公网访问 | 课程作业、快速公网访问 | 长期运行、国内访问、生产运维 |
+
+结论：如果你不想提交身份证明，建议使用 **Vercel + Neon**。
 
 ## 已实现功能
 
@@ -76,22 +80,84 @@ npm run dev
 - 学生：`li@campus.test` / `123456`
 - 学生：`wang@campus.test` / `123456`
 
-## Render 部署步骤
+## Vercel + Neon 部署步骤
 
-1. 把本仓库推送到 GitHub。
-2. 打开 Render，选择 `New` -> `Blueprint`。
-3. 选择该 GitHub 仓库。
-4. Render 会读取 `render.yaml`，自动创建 Web Service 和 PostgreSQL 数据库。
-5. 首次构建会执行：
-   - `npm install`
-   - `prisma generate`
-   - `prisma db push`
-   - `node prisma/seed.js`
-6. 部署完成后访问 Render 分配的网址。
+### 1. 创建 Neon 数据库
+
+1. 打开 Neon 官网并用 GitHub 登录。
+2. 新建一个 PostgreSQL 项目，例如 `campus-trade`。
+3. 复制数据库连接串，通常形如：
+
+```text
+postgresql://user:password@host.neon.tech/dbname?sslmode=require
+```
+
+### 2. 推送代码到 GitHub
+
+把本项目推送到 GitHub 仓库。
+
+### 3. 在 Vercel 导入项目
+
+1. 打开 Vercel。
+2. 选择 `Add New` -> `Project`。
+3. 选择你的 GitHub 仓库。
+4. Framework Preset 选择 `Other`。
+5. Build Command 保持：
+
+```bash
+npm run build
+```
+
+6. Output Directory 留空。
+
+### 4. 配置环境变量
+
+在 Vercel 项目的 Environment Variables 中添加：
+
+```text
+DATABASE_URL=你的 Neon PostgreSQL 连接串
+SESSION_SECRET=任意一串较长随机字符
+NODE_ENV=production
+```
+
+### 5. 初始化数据库
+
+Vercel 只负责部署网站，数据库表需要手动初始化一次。在本地终端执行：
+
+```bash
+set DATABASE_URL=你的 Neon PostgreSQL 连接串
+npx prisma db push
+npm run db:seed
+```
+
+如果你使用 PowerShell，执行：
+
+```powershell
+$env:DATABASE_URL="你的 Neon PostgreSQL 连接串"
+npx prisma db push
+npm run db:seed
+```
+
+### 6. 访问网站
+
+部署完成后，Vercel 会给你一个公网地址，例如：
+
+```text
+https://campus-trade-xxx.vercel.app
+```
+
+把这个链接提交给老师即可。
+
+## 注意事项
+
+- Vercel 免费档适合课程演示。
+- Neon 免费数据库也适合课程演示，但免费额度政策可能变化。
+- 这个项目使用 `express-session` 的内存会话，适合演示；如果长期上线，应改为数据库或 Redis 会话存储。
+- 如果老师要求展示数据库表结构，可以使用 `prisma/schema.prisma` 作为关系模型说明基础。
 
 ## 腾讯云部署思路
 
-如果使用腾讯云，建议：
+如果最终还是使用腾讯云，建议：
 
 1. 购买轻量应用服务器或 CVM。
 2. 安装 Node.js 18+、Git、PostgreSQL 或购买 TencentDB for PostgreSQL。
@@ -100,4 +166,4 @@ npm run dev
 5. 使用 Nginx 反向代理到本服务端口。
 6. 配置环境变量 `DATABASE_URL`、`SESSION_SECRET`、`PORT`。
 
-腾讯云更适合长期运行或国内访问要求强的项目，但课程作业初次部署建议优先 Render。
+腾讯云更适合长期运行或国内访问要求强的项目，但课程作业初次部署建议优先 Vercel + Neon。

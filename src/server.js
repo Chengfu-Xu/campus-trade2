@@ -58,7 +58,4 @@ app.use((err, req, res, next) => {
   res.status(500).render('error', { title: '系统错误', message: err.message });
 });
 
-const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log(`Campus Trade running on port ${port}`);
-});
+export default app;
